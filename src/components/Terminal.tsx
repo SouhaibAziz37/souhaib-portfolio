@@ -20,13 +20,8 @@ export default function Terminal() {
   const terminalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
-
-  useEffect(() => {
     if (terminalRef.current) {
-      terminalRef.current.scrollTop =
-        terminalRef.current.scrollHeight;
+      terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
     }
   }, [history]);
 
@@ -34,51 +29,36 @@ export default function Terminal() {
     inputRef.current?.focus();
   };
 
- const getSkills = () => {
-  const skills = portfolio.skills;
-
-  return [
-    "Technical Skills:",
-    "",
-    `AI / ML        → ${skills.ai
-      .map((skill) => `${skill.name} (${skill.level}%)`)
-      .join(", ")}`,
-
-    `GenAI          → ${skills.genai
-      .map((skill) => `${skill.name} (${skill.level}%)`)
-      .join(", ")}`,
-
-    `Computer Vision → ${skills.computerVision
-      .map((skill) => `${skill.name} (${skill.level}%)`)
-      .join(", ")}`,
-
-    `Web            → ${skills.web
-      .map((skill) => `${skill.name} (${skill.level}%)`)
-      .join(", ")}`,
-
-    `Backend        → ${skills.backend
-      .map((skill) => `${skill.name} (${skill.level}%)`)
-      .join(", ")}`,
-
-    `Databases      → ${skills.databases
-      .map((skill) => `${skill.name} (${skill.level}%)`)
-      .join(", ")}`,
-
-    `Tools          → ${skills.tools
-      .map((skill) => `${skill.name} (${skill.level}%)`)
-      .join(", ")}`,
-  ];
-};
+  const getSkills = () => {
+    return [
+      "Technical Stack:",
+      "",
+      ...portfolio.skillCategories.map((category) => {
+        const names = category.items
+          .map((item) =>
+            item.badge ? `${item.name} (${item.badge})` : item.name
+          )
+          .join(", ");
+        return `${category.title.padEnd(22)} → ${names}`;
+      }),
+    ];
+  };
 
   const getProjects = () => {
+    const featured = portfolio.featuredProject;
     return [
-      "Featured Projects:",
+      "Featured Case Study:",
+      `★ ${featured.name} [${featured.status}]`,
+      `  ${featured.summary}`,
+      `  Stack: ${featured.technologies.join(" · ")}`,
+      "",
+      "Verified Projects:",
       "",
       ...portfolio.projects.flatMap((project) => [
-        `→ ${project.name}`,
-        `  ${project.description}`,
+        `→ ${project.name} (${project.status})`,
+        `  ${project.summary}`,
         `  Stack: ${project.technologies.join(" · ")}`,
-        `  Status: ${project.status}`,
+        ...(project.github ? [`  Repo : ${project.github}`] : []),
         "",
       ]),
     ];
@@ -93,15 +73,15 @@ export default function Terminal() {
       "      ██                    ██",
       "        ████████████████████",
       "",
-      "┌──────────────────────────────────────┐",
-      `│ USER       ${portfolio.personal.name.padEnd(24)}│`,
-      `│ ROLE       ${portfolio.personal.role.padEnd(24)}│`,
-      `│ LOCATION   ${portfolio.personal.location.padEnd(24)}│`,
-      "│ STACK      Python / React / Next.js  │",
-      "│ FOCUS      AI / ML / Computer Vision │",
-      "│ STATUS     Building...               │",
-      "│ SYSTEM     Portfolio v1.0            │",
-      "└──────────────────────────────────────┘",
+      "┌──────────────────────────────────────────┐",
+      `│ USER       ${portfolio.personal.name.padEnd(28)}│`,
+      `│ ROLE       ${portfolio.personal.role.padEnd(28)}│`,
+      `│ DEGREE     ${"BSCS (AI Specialization)".padEnd(28)}│`,
+      `│ LOCATION   ${portfolio.personal.location.padEnd(28)}│`,
+      `│ STACK      ${"Python / Next.js / FastAPI".padEnd(28)}│`,
+      `│ FOCUS      ${"AI / ML / CV / Full-Stack".padEnd(28)}│`,
+      `│ FYP        ${"Batting Craft".padEnd(28)}│`,
+      "└──────────────────────────────────────────┘",
     ];
   };
 
@@ -124,11 +104,7 @@ export default function Terminal() {
     setHistoryIndex(-1);
 
     if (cmd === "github") {
-      window.open(
-        portfolio.social.github,
-        "_blank",
-        "noopener,noreferrer"
-      );
+      window.open(portfolio.social.github, "_blank", "noopener,noreferrer");
     }
 
     let response: string[];
@@ -139,8 +115,8 @@ export default function Terminal() {
           "Available commands:",
           "",
           ...availableCommands
-            .filter((command) => command !== "clear")
-            .map((command) => `  ${command}`),
+            .filter((item) => item !== "clear")
+            .map((item) => `  ${item}`),
           "",
           "Tip: Use ↑ / ↓ for command history.",
           "Tip: Press Tab for autocomplete.",
@@ -149,8 +125,8 @@ export default function Terminal() {
 
       case "about":
         response = [
-          portfolio.personal.name,
-          portfolio.personal.role,
+          `${portfolio.personal.name} — ${portfolio.personal.role}`,
+          `${portfolio.personal.education.degree} (${portfolio.personal.education.specialization})`,
           "",
           portfolio.personal.tagline,
         ];
@@ -159,9 +135,8 @@ export default function Terminal() {
       case "whoami":
         response = [
           portfolio.personal.name,
-          "",
           portfolio.personal.role,
-          "Student • Builder • Problem Solver",
+          "BSCS AI Student • Builder • Problem Solver",
         ];
         break;
 
@@ -175,10 +150,11 @@ export default function Terminal() {
 
       case "contact":
         response = [
-          "Let's connect.",
+          "Available channels:",
           "",
-          `LinkedIn → ${portfolio.social.linkedin}`,
+          `Email    → ${portfolio.personal.email}`,
           `GitHub   → ${portfolio.social.github}`,
+          `LinkedIn → ${portfolio.social.linkedin}`,
         ];
         break;
 
@@ -191,7 +167,7 @@ export default function Terminal() {
         break;
 
       case "github":
-        response = ["Opening GitHub..."];
+        response = [`Opening ${portfolio.social.github}...`];
         break;
 
       default:
@@ -213,16 +189,12 @@ export default function Terminal() {
     setInput("");
   };
 
-  const handleSubmit = (
-    event: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     executeCommand(input);
   };
 
-  const handleKeyDown = (
-    event: React.KeyboardEvent<HTMLInputElement>
-  ) => {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowUp") {
       event.preventDefault();
 
@@ -240,9 +212,7 @@ export default function Terminal() {
     if (event.key === "ArrowDown") {
       event.preventDefault();
 
-      if (commandHistory.length === 0) return;
-
-      if (historyIndex === -1) return;
+      if (commandHistory.length === 0 || historyIndex === -1) return;
 
       const newIndex = historyIndex + 1;
 
@@ -271,56 +241,60 @@ export default function Terminal() {
 
   return (
     <div
-      className="relative z-30 w-full max-w-2xl overflow-hidden rounded-xl border border-white/10 bg-[#0b0b0b] shadow-2xl"
+      className="relative z-30 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#080c14]/95 shadow-2xl shadow-black/60 backdrop-blur-md"
       onClick={focusInput}
     >
       {/* Header */}
-      <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-        <div className="h-3 w-3 rounded-full bg-red-500/70" />
-        <div className="h-3 w-3 rounded-full bg-yellow-500/70" />
-        <div className="h-3 w-3 rounded-full bg-green-500/70" />
+      <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.02] px-4 py-3">
+        <div className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-red-400/75" />
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75" />
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/75" />
+          <span className="ml-2 font-mono text-xs text-slate-400">
+            souhaib@portfolio — bash
+          </span>
+        </div>
 
-        <span className="ml-3 font-mono text-xs text-gray-500">
-          souhaib@portfolio — bash
-        </span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            executeCommand("help");
+            focusInput();
+          }}
+          className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-slate-400 transition hover:border-emerald-400/30 hover:text-emerald-300"
+        >
+          help
+        </button>
       </div>
 
       {/* Body */}
       <div
         ref={terminalRef}
-        className="h-[320px] overflow-y-auto p-5 font-mono text-xs leading-6 sm:text-sm"
+        className="h-[310px] overflow-y-auto p-5 font-mono text-xs leading-6 sm:h-[340px] sm:text-[13px]"
       >
         {/* Welcome */}
-        <div className="mb-5">
-          <p className="text-green-400">
-            Welcome to {portfolio.personal.name}&apos;s portfolio.
+        <div className="mb-5 space-y-1">
+          <p className="text-emerald-400">
+            Welcome to {portfolio.personal.name}&apos;s interactive terminal.
           </p>
-
-          <p className="text-gray-500">
-            Type{" "}
-            <span className="text-white">help</span>{" "}
-            to see available commands.
+          <p className="text-slate-400">
+            Type <span className="text-slate-100">help</span>,{" "}
+            <span className="text-slate-100">projects</span>, or{" "}
+            <span className="text-slate-100">skills</span> to explore.
           </p>
         </div>
 
         {/* History */}
         {history.map((item, index) => (
-          <div key={index} className="mb-5">
+          <div key={index} className="mb-4">
             <div>
-              <span className="text-green-400">
-                souhaib@portfolio
-              </span>
-
-              <span className="text-gray-500">
-                :~${" "}
-              </span>
-
-              <span className="text-white">
-                {item.command}
-              </span>
+              <span className="text-emerald-400">souhaib@portfolio</span>
+              <span className="text-slate-500">:~$ </span>
+              <span className="text-slate-100">{item.command}</span>
             </div>
 
-            <div className="mt-2 space-y-1 text-gray-400">
+            <div className="mt-1.5 space-y-0.5 whitespace-pre-wrap text-slate-400">
               {item.response.map((line, lineIndex) => (
                 <p key={lineIndex}>{line || "\u00A0"}</p>
               ))}
@@ -329,17 +303,9 @@ export default function Terminal() {
         ))}
 
         {/* Input */}
-        <form
-          onSubmit={handleSubmit}
-          className="flex min-w-0 items-center"
-        >
-          <span className="shrink-0 text-green-400">
-            souhaib@portfolio
-          </span>
-
-          <span className="shrink-0 text-gray-500">
-            :~${" "}
-          </span>
+        <form onSubmit={handleSubmit} className="flex min-w-0 items-center">
+          <span className="shrink-0 text-emerald-400">souhaib@portfolio</span>
+          <span className="shrink-0 text-slate-500">:~$ </span>
 
           <input
             ref={inputRef}
@@ -350,27 +316,23 @@ export default function Terminal() {
               setHistoryIndex(-1);
             }}
             onKeyDown={handleKeyDown}
-            className="ml-1 min-w-0 flex-1 border-none bg-transparent p-0 text-white outline-none caret-green-400"
+            placeholder="type a command..."
+            className="ml-1 min-w-0 flex-1 border-none bg-transparent p-0 text-slate-100 placeholder:text-slate-600 outline-none caret-emerald-400"
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
-            autoFocus
             tabIndex={0}
             aria-label="Terminal command input"
           />
-
-          <span className="ml-1 animate-pulse text-green-400">
-            █
-          </span>
         </form>
       </div>
 
       {/* Footer */}
-      <div className="border-t border-white/10 px-4 py-2">
-        <div className="flex justify-between font-mono text-[10px] text-gray-600">
-          <span>Interactive Terminal</span>
-          <span>↑ ↓ History · TAB Complete</span>
+      <div className="border-t border-white/[0.08] bg-white/[0.01] px-4 py-2">
+        <div className="flex justify-between font-mono text-[10px] text-slate-500">
+          <span>Interactive Shell</span>
+          <span>↑ ↓ History · TAB Autocomplete</span>
         </div>
       </div>
     </div>
